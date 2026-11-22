@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#22384F</item>
+        <item name="android:colorPrimaryDark">#22384F</item>
+        <item name="android:colorAccent">#E0A458</item>
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+    <!-- Saved pages: a light theme keeps prefers-color-scheme light, so pages look as they were saved. -->
+    <style name="ViewerLight" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#22384F</item>
+        <item name="android:colorPrimaryDark">#22384F</item>
+        <item name="android:colorAccent">#22384F</item>
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+    <!-- Dark mode (opt-in): a dark theme is what lets WebView darken pages on Android 13+. -->
+    <style name="ViewerDark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#22384F</item>
+        <item name="android:colorPrimaryDark">#22384F</item>
+        <item name="android:colorAccent">#E0A458</item>
+        <item name="android:windowBackground">@color/night</item>
+    </style>
+</resources>

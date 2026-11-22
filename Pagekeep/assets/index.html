@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pagekeep</title>
+<style>
+  :root {
+    --ink: #1d2833; --muted: #66727e; --line: #e3ddd2; --bg: #f5f2ec; --card: #fffdf9;
+    --brand: #22384f; --accent: #e0a458; --danger: #b4503a; --chip: #ebe5da; --shadow: 0 1px 2px rgba(30,40,50,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8e4dc; --muted: #9aa5b0; --line: #2c3742; --bg: #12181e; --card: #1a222b; --chip: #24303b;
+      --shadow: none; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+
+  header { position: sticky; top: 0; z-index: 5; background: var(--brand); color: #fff; padding: 10px 12px 10px 16px; }
+  .bar { display: flex; align-items: center; gap: 4px; }
+  .bar h1 { font-size: 21px; margin: 0; flex: 1; letter-spacing: .2px; }
+  .iconbtn { width: 42px; height: 42px; border-radius: 21px; display: grid; place-items: center; }
+  .iconbtn:active { background: rgba(255,255,255,.15); }
+  .stats { font-size: 13px; opacity: .8; margin-top: 1px; }
+  .search { margin-top: 8px; }
+  .search input { width: 100%; border: 0; border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,.95); color: #1d2833; }
+
+  .sorts { display: flex; gap: 6px; padding: 12px 14px 4px; overflow-x: auto; scrollbar-width: none; }
+  .sorts::-webkit-scrollbar { display: none; }
+  .sorts button { white-space: nowrap; padding: 6px 12px; border-radius: 16px; background: var(--chip); font-size: 14px; }
+  .sorts button.on { background: var(--brand); color: #fff; }
+  @media (prefers-color-scheme: dark) { .sorts button.on { background: var(--accent); color: #1d2833; } }
+
+  main { padding: 8px 12px 96px; }
+  .group { font-size: 13px; color: var(--muted); margin: 14px 4px 6px; font-weight: 600; }
+  .card { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px; margin-bottom: 10px; box-shadow: var(--shadow); align-items: stretch; }
+  .card:active { opacity: .85; }
+  .thumb { width: 96px; height: 72px; border-radius: 8px; background: var(--chip) center top / cover no-repeat; flex: none;
+    display: grid; place-items: center; color: var(--muted); font-size: 22px; font-weight: 700; overflow: hidden; }
+  .body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .title { font-weight: 600; font-size: 15.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .meta.m2 { margin-top: 0; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .more { width: 36px; display: grid; place-items: center; color: var(--muted); border-radius: 18px; margin: -4px -4px -4px 0; }
+  .more:active { background: var(--chip); }
+
+  .empty { text-align: center; color: var(--muted); padding: 32px 18px 0; }
+  .empty h2 { color: var(--ink); font-size: 19px; margin: 12px 0 6px; }
+  .empty .big svg { width: 56px; height: 56px; fill: var(--accent); }
+
+  .fab { position: fixed; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); height: 56px; border-radius: 28px;
+    background: var(--accent); color: #1d2833; display: flex; align-items: center; gap: 8px; padding: 0 20px 0 16px;
+    font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.25); z-index: 6; }
+
+  .scrim { position: fixed; inset: 0; background: rgba(10,15,20,.45); z-index: 20; display: flex; align-items: flex-end; }
+  .sheet { background: var(--card); width: 100%; border-radius: 18px 18px 0 0; padding: 8px 0 calc(12px + env(safe-area-inset-bottom));
+    max-height: 88vh; overflow-y: auto; animation: up .18s ease-out; }
+  @keyframes up { from { transform: translateY(40px); opacity: .5; } }
+  .sheet .handle { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 8px; }
+  .sheet h3 { margin: 4px 20px 2px; font-size: 16px; overflow-wrap: anywhere; }
+  .sheet .sub { margin: 0 20px 8px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .item { display: flex; align-items: center; gap: 16px; width: 100%; padding: 13px 20px; text-align: left; }
+  .item:active { background: var(--chip); }
+  .item svg { fill: var(--muted); }
+  .item.danger, .item.danger svg { color: var(--danger); fill: var(--danger); }
+  .item small { display: block; color: var(--muted); font-size: 13px; }
+  .field { padding: 6px 20px 4px; }
+  .field input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px 4px; }
+  .btn { padding: 10px 18px; border-radius: 20px; font-weight: 600; }
+  .btn.primary { background: var(--brand); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { background: var(--accent); color: #1d2833; } }
+  .btn.danger { background: var(--danger); color: #fff; }
+
+  .guide { padding: 0 20px 8px; font-size: 15px; }
+  .guide h4 { margin: 16px 0 4px; font-size: 15px; }
+  .guide p, .guide li { color: var(--ink); margin: 4px 0; }
+  .guide ol { padding-left: 20px; margin: 4px 0; }
+  .guide .note { color: var(--muted); font-size: 13.5px; }
+  .guide b { font-weight: 600; }
+  .empty .guide { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 4px 16px 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div style="flex:1;min-width:0">
+      <h1>Pagekeep</h1>
+      <div class="stats" id="stats"></div>
+    </div>
+    <button class="iconbtn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to save pages"><svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4z"/></svg></button>
+  </div>
+  <div class="search" id="searchBox" hidden><input id="q" type="search" placeholder="Search titles and sites" autocomplete="off"></div>
+</header>
+
+<div class="sorts" id="sorts">
+  <button data-s="new" class="on">Newest</button>
+  <button data-s="old">Oldest</button>
+  <button data-s="title">Title A–Z</button>
+  <button data-s="site">By site</button>
+  <button data-s="size">Largest</button>
+</div>
+<main id="list"></main>
+
+<button class="fab" id="addBtn"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Add page</button>
+
+<template id="guideTpl">
+  <div class="guide">
+    <h4>Share from your browser: easiest</h4>
+    <ol>
+      <li>Open the page in any browser.</li>
+      <li>Tap <b>Share → Pagekeep</b>.</li>
+      <li>Pagekeep loads the page, scrolls through it so every image loads, and saves it. Tap the page first if you
+        want to close a cookie banner, then tap <b>Save</b>.</li>
+    </ol>
+    <p class="note">Pagekeep loads the page itself, so sites where you're signed in are saved the way a visitor sees them.</p>
+
+    <h4>Chrome on Android</h4>
+    <ol>
+      <li>Tap <b>⋮</b> then the <b>↓ download</b> icon.</li>
+      <li>Find the page in <b>Downloads</b> (or Files) as an <b>.mhtml</b> file → <b>Open with Pagekeep</b>,
+        or here tap <b>Add page → Open a file</b>.</li>
+    </ol>
+
+    <h4>Chrome or Edge on a computer</h4>
+    <ol>
+      <li>Press <b>Ctrl+S</b> (<b>⌘S</b> on Mac) and pick <b>Webpage, Single File (.mhtml)</b>.</li>
+      <li>Copy the file to your phone (cable, Drive, email) and open it with Pagekeep.</li>
+    </ol>
+
+    <h4>Firefox</h4>
+    <p>Firefox can't save .mhtml. Install the <b>SingleFile</b> add-on and save the page as one .html file. Pagekeep opens those too.</p>
+
+    <p class="note">Saved pages are snapshots: they look exactly as they did when saved. Videos aren't stored, and
+      moving parts (slideshows, menus) stay as they were captured.</p>
+  </div>
+</template>
+
+<script>
+(function () {
+  var A = window.Android;
+  var items = [], sort = 'new', query = '', thumbs = {}, openSheet = null;
+  try { sort = localStorage.getItem('sort') || 'new'; } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function size(b) { return b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+  function when(ms) {
+    var d = new Date(ms), now = new Date(), day = 864e5;
+    var t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (ms >= startToday) return 'Today ' + t;
+    if (ms >= startToday - day) return 'Yesterday ' + t;
+    return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  }
+  var ORIGIN = { shared: 'Shared', file: 'File', link: 'Link' };
+
+  function load() {
+    try { items = JSON.parse(A.list()); } catch (e) { items = []; }
+    var n = items.length;
+    $('stats').textContent = n ? n + (n === 1 ? ' page' : ' pages') + ' · ' + A.storage() + ' · all offline' : 'Web pages, kept offline';
+    render();
+  }
+  window.refresh = load;
+
+  function sorted() {
+    var q = query.trim().toLowerCase();
+    var list = items.filter(function (e) {
+      return !q || (e.title + ' ' + e.site + ' ' + e.url).toLowerCase().indexOf(q) >= 0;
+    });
+    var by = {
+      new: function (a, b) { return b.savedAt - a.savedAt; },
+      old: function (a, b) { return a.savedAt - b.savedAt; },
+      title: function (a, b) { return a.title.localeCompare(b.title); },
+      site: function (a, b) { return (a.site || '~').localeCompare(b.site || '~') || b.savedAt - a.savedAt; },
+      size: function (a, b) { return b.size - a.size; }
+    }[sort];
+    return list.sort(by);
+  }
+
+  function card(e) {
+    var letter = esc((e.site || e.title || '?').charAt(0).toUpperCase());
+    var meta = (e.site || 'Local file') + ' · ' + when(e.savedAt);
+    var meta2 = [size(e.size), e.kind === 'html' ? 'HTML' : 'MHTML', ORIGIN[e.origin] || ''].filter(Boolean).join(' · ');
+    return '<div class="card" data-id="' + esc(e.id) + '">' +
+      '<div class="thumb" data-thumb="' + esc(e.id) + '" data-v="' + e.thumb + '">' + (e.thumb ? '' : letter) + '</div>' +
+      '<div class="body"><div class="title">' + esc(e.title) + '</div><div class="meta">' + esc(meta) + '</div><div class="meta m2">' + esc(meta2) + '</div></div>' +
+      '<button class="more" data-more="' + esc(e.id) + '" aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>' +
+      '</div>';
+  }
+
+  function render() {
+    document.querySelectorAll('#sorts button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === sort); });
+    var list = sorted(), html = '';
+    $('sorts').hidden = items.length === 0;
+    if (!items.length) {
+      html = '<div class="empty"><div class="big"><svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg></div>' +
+        '<h2>Keep web pages for offline</h2><div>They open exactly as they looked online, with no connection needed.</div>' +
+        $('guideTpl').innerHTML + '</div>';
+    } else if (!list.length) {
+      html = '<div class="empty">No pages match “' + esc(query) + '”.</div>';
+    } else if (sort === 'site') {
+      var last = null;
+      list.forEach(function (e) {
+        var g = e.site || 'Local files';
+        if (g !== last) { html += '<div class="group">' + esc(g) + '</div>'; last = g; }
+        html += card(e);
+      });
+    } else {
+      html = list.map(card).join('');
+    }
+    $('list').innerHTML = html;
+    observeThumbs();
+  }
+
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); fillThumb(en.target); } });
+  }, { rootMargin: '300px' }) : null;
+  function observeThumbs() {
+    document.querySelectorAll('[data-thumb]').forEach(function (el) {
+      if (el.dataset.v === '0') return;
+      if (io) io.observe(el); else fillThumb(el);
+    });
+  }
+  function fillThumb(el) {
+    var id = el.dataset.thumb, key = id + ':' + el.dataset.v;
+    if (!(key in thumbs)) thumbs[key] = A.thumb(id);
+    if (thumbs[key]) { el.style.backgroundImage = 'url("' + thumbs[key] + '")'; el.textContent = ''; }
+  }
+
+  function find(id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
+
+  // ---------------------------------------------------------------- sheets
+  function sheet(html) {
+    closeSheet();
+    var s = document.createElement('div');
+    s.className = 'scrim';
+    s.innerHTML = '<div class="sheet"><div class="handle"></div>' + html + '</div>';
+    s.addEventListener('click', function (ev) { if (ev.target === s) closeSheet(); });
+    document.body.appendChild(s);
+    openSheet = s;
+    return s;
+  }
+  function closeSheet() { if (openSheet) { openSheet.remove(); openSheet = null; } }
+  window.back = function () {
+    if (openSheet) { closeSheet(); return true; }
+    if (!$('searchBox').hidden) { $('searchBox').hidden = true; query = ''; $('q').value = ''; render(); return true; }
+    return false;
+  };
+
+  var ICON = {
+    open: 'M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+    globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14A8.2 8.2 0 0 1 4 12c0-.69.1-1.36.26-2h3.38a16.5 16.5 0 0 0 0 4H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38z',
+    refresh: 'M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+    share: 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z',
+    link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 0-10z',
+    edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+    del: 'M6 19c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+    file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm4 18H6V4h7v5h5v11z'
+  };
+  function item(act, icon, label, sub, cls) {
+    return '<button class="item ' + (cls || '') + '" data-act="' + act + '"><svg viewBox="0 0 24 24"><path d="' + ICON[icon] + '"/></svg>' +
+      '<span>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
+  }
+
+  function pageSheet(e) {
+    var hasUrl = !!e.url;
+    var s = sheet('<h3>' + esc(e.title) + '</h3><div class="sub">' + esc(e.url || 'Saved from a file') + '</div>' +
+      item('open', 'open', 'Open') +
+      (hasUrl ? item('original', 'globe', 'Open original online') : '') +
+      (hasUrl ? item('resave', 'refresh', 'Save live version again', 'Keeps this copy too') : '') +
+      item('shareFile', 'share', 'Share file', e.kind === 'html' ? '.html' : '.mhtml') +
+      (hasUrl ? item('shareLink', 'link', 'Share link') : '') +
+      item('rename', 'edit', 'Rename') +
+      item('delete', 'del', 'Delete', null, 'danger'));
+    s.querySelectorAll('[data-act]').forEach(function (b) {
+      b.onclick = function () {
+        var a = b.dataset.act;
+        if (a === 'open') { closeSheet(); A.open(e.id); }
+        else if (a === 'rename') renameSheet(e);
+        else if (a === 'delete') deleteSheet(e);
+        else { closeSheet(); A.action(e.id, a); }
+      };
+    });
+  }
+
+  function renameSheet(e) {
+    var s = sheet('<h3>Rename</h3><div class="field"><input id="nm" maxlength="300"></div>' +
+      '<div class="actions"><button class="btn" data-x>Cancel</button><button class="btn primary" data-ok>Save</button></div>');
+    var input = s.querySelector('#nm');
+    input.value = e.title;
+    input.focus(); input.select();
+    s.querySelector('[data-x]').onclick = closeSheet;
+    var ok = function () { if (input.value.trim()) A.rename(e.id, input.value.trim()); closeSheet(); };
+    s.querySelector('[data-ok]').onclick = ok;
+    input.onkeydown = function (ev) { if (ev.key === 'Enter') ok(); };
+  }
+
+  function deleteSheet(e) {
+    var s = sheet('<h3>Delete this page?</h3><div class="sub">' + esc(e.title) + ' (' + size(e.size) + '). This can\'t be undone.</div>' +
+      '<div class="actions"><button class="btn" data-x>Cancel</button><button class="btn danger" data-ok>Delete</button></div>');
+    s.querySelector('[data-x]').onclick = closeSheet;
+    s.querySelector('[data-ok]').onclick = function () { closeSheet(); A.remove(e.id); };
+  }
+
+  function addSheet() {
+    var s = sheet('<h3>Add a page</h3>' +
+      item('file', 'file', 'Open a saved file', '.mhtml, .mht or single-file .html') +
+      '<div class="sub" style="margin-top:12px">Or save a page from its link:</div>' +
+      '<div class="field"><input id="url" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>' +
+      '<div class="actions"><button class="btn" data-x>Cancel</button><button class="btn primary" data-save>Save page</button></div>' +
+      '<div class="sub" style="margin-top:10px">Tip: from any browser, <b>Share → Pagekeep</b> does this in one tap.</div>');
+    s.querySelector('[data-act="file"]').onclick = function () { closeSheet(); A.pickFiles(); };
+    s.querySelector('[data-x]').onclick = closeSheet;
+    var input = s.querySelector('#url');
+    var go = function () { var u = input.value.trim(); if (!u) { input.focus(); return; } closeSheet(); A.saveLink(u); };
+    s.querySelector('[data-save]').onclick = go;
+    input.onkeydown = function (ev) { if (ev.key === 'Enter') go(); };
+  }
+
+  function helpSheet() {
+    sheet('<h3>How to save a page for offline</h3>' + $('guideTpl').innerHTML +
+      '<div class="actions"><button class="btn primary" data-x>Got it</button></div>')
+      .querySelector('[data-x]').onclick = closeSheet;
+  }
+
+  // ---------------------------------------------------------------- events
+  $('list').addEventListener('click', function (ev) {
+    var more = ev.target.closest('[data-more]');
+    if (more) { var e = find(more.dataset.more); if (e) pageSheet(e); return; }
+    var c = ev.target.closest('.card');
+    if (c) A.open(c.dataset.id);
+  });
+  var pressTimer;
+  $('list').addEventListener('touchstart', function (ev) {
+    var c = ev.target.closest('.card');
+    if (!c || ev.target.closest('[data-more]')) return;
+    pressTimer = setTimeout(function () { var e = find(c.dataset.id); if (e) pageSheet(e); pressTimer = 'fired'; }, 550);
+  }, { passive: true });
+  ['touchend', 'touchmove', 'touchcancel'].forEach(function (t) {
+    $('list').addEventListener(t, function (ev) {
+      if (pressTimer === 'fired' && t === 'touchend') ev.preventDefault(); // long-press shouldn't also open
+      clearTimeout(pressTimer); pressTimer = null;
+    });
+  });
+  $('sorts').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    sort = b.dataset.s;
+    try { localStorage.setItem('sort', sort); } catch (e) {}
+    render();
+  });
+  $('searchBtn').onclick = function () {
+    var box = $('searchBox');
+    box.hidden = !box.hidden;
+    if (!box.hidden) $('q').focus(); else { query = ''; $('q').value = ''; render(); }
+  };
+  $('q').oninput = function () { query = this.value; render(); };
+  $('helpBtn').onclick = helpSheet;
+  $('addBtn').onclick = addSheet;
+
+  load();
+})();
+</script>
+</body>
+</html>
