@@ -49,4 +49,5 @@ No internet permission, no account. Everything stays on your phone.
 `./build.sh` builds `SecondThought.apk` without Gradle (aapt2 → javac → dx → zipalign → apksigner), the same way as
 Margins. Needs Ubuntu's `aapt apksigner zipalign dalvik-exchange android-sdk-platform-23` packages; it compiles
 against that API 23 `android.jar` (override with `$ANDROID_JAR`) and targets API 34.
-`release.keystore` is the signing key. It isn't in git. Keep it, or future versions won't install over this one.
+`release.keystore` is the signing key and is committed on purpose, so every build installs over the last one.
+Anyone with access to this repo can sign builds as this app; keep the repo private.
