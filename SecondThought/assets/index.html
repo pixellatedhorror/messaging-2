@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Second Thought</title>
+<style>
+  :root {
+    --ink: #1f2a30; --muted: #6b7680; --line: #e4ded4; --bg: #f6f3ee; --card: #fffdf9;
+    --brand: #2f4858; --accent: #e07a3f; --warn: #b4503a;
+    --stop: #257de0; --let: #f47230; --grid: #ece6dc;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  header { position: sticky; top: 0; z-index: 5; background: var(--brand); color: #fff; padding: 12px 16px 12px; }
+  .bar { display: flex; align-items: center; gap: 8px; }
+  .bar h1 { font-size: 21px; margin: 0; flex: 1; letter-spacing: .2px; }
+  .iconbtn { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; }
+  .iconbtn:active { background: rgba(255,255,255,.15); }
+  .iconbtn svg { width: 22px; height: 22px; fill: currentColor; }
+  .sub { font-size: 13.5px; opacity: .8; margin-top: 2px; }
+
+  main { padding: 6px 12px 40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 10px 0; }
+  .notice { border-color: #f0c9b3; background: #fdf1e8; }
+  .notice h2 { font-size: 16.5px; margin: 0 0 6px; }
+  .notice p, .notice ol { margin: 6px 0; font-size: 14.5px; color: #48535b; }
+  .notice ol { padding-left: 20px; }
+  .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn { background: var(--brand); color: #fff; border-radius: 20px; padding: 9px 16px; font-size: 14.5px; font-weight: 600; }
+  .btn.ghost { background: transparent; color: var(--brand); border: 1px solid #c9d3d9; }
+  .btn.danger { background: var(--warn); }
+  .btn:active { filter: brightness(.93); }
+
+  .seg { display: flex; background: #ebe5db; border-radius: 12px; padding: 3px; margin: 12px 0 4px; }
+  .seg button { flex: 1; padding: 8px 4px; border-radius: 9px; font-size: 14.5px; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+  .tile .k { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .tile .v { font-size: 26px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .s { font-size: 12.5px; color: var(--muted); }
+  .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+  .sw.stop { background: var(--stop); } .sw.let { background: var(--let); }
+
+  .chart h3, .section h3 { font-size: 15px; margin: 0; }
+  .chart .head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .legend { display: flex; gap: 12px; font-size: 12.5px; color: var(--muted); margin-left: auto; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .chart svg { display: block; width: 100%; height: auto; margin-top: 8px; overflow: visible; }
+  .chart .axis { font-size: 10px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart .axis.today { fill: var(--ink); font-weight: 700; }
+  .readout { font-size: 13.5px; color: #48535b; min-height: 19px; margin-top: 6px; }
+  .readout b { color: var(--ink); }
+
+  .section { display: flex; align-items: center; justify-content: space-between; margin: 18px 4px 2px; }
+  .section h3 { color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; font-size: 12.5px; }
+  .addbtn { color: var(--brand); font-weight: 600; font-size: 14.5px; padding: 6px 4px; }
+
+  .app { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; margin: 8px 0; }
+  .app:active { background: #fbf6ee; }
+  .ico { width: 40px; height: 40px; border-radius: 10px; flex: none; object-fit: contain; }
+  .ico.letter { display: grid; place-items: center; background: #e8eef2; color: var(--brand); font-weight: 700; font-size: 18px; }
+  .app .mid { flex: 1; min-width: 0; }
+  .app .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app .line { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .app .pct b { font-size: 19px; display: block; line-height: 1.1; }
+  .app .pct small { font-size: 11.5px; color: var(--muted); }
+  .chip { font-size: 11.5px; padding: 1px 7px; border-radius: 9px; background: #eceae6; color: #5d6268; font-weight: 600; margin-left: 6px; vertical-align: 1px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 36px 20px 20px; }
+  .empty h2 { color: var(--ink); font-size: 18px; margin: 6px 0; }
+
+  /* sheets */
+  .scrim { position: fixed; inset: 0; background: rgba(20,28,33,.45); z-index: 20; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--bg); border-radius: 18px 18px 0 0;
+    max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 -4px 20px rgba(0,0,0,.15); }
+  .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: #cfc7ba; margin: 8px auto 2px; flex: none; }
+  .sheet .shead { display: flex; align-items: center; gap: 12px; padding: 8px 16px 10px; flex: none; }
+  .sheet .shead h2 { font-size: 19px; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet .sbody { overflow-y: auto; padding: 0 16px 20px; }
+  .close { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; color: var(--muted); }
+  .close svg { width: 22px; height: 22px; fill: currentColor; }
+  .search { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; }
+  .search:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+  .pick { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+  .pick .ico { width: 36px; height: 36px; }
+  .pick .lbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toggle { width: 44px; height: 26px; border-radius: 13px; background: #cfc7ba; position: relative; flex: none; transition: background .15s; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle.on { background: var(--brand); }
+  .toggle.on::after { left: 21px; }
+  .loading { color: var(--muted); text-align: center; padding: 24px; }
+
+  table.t { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  table.t th { font-size: 12px; color: var(--muted); font-weight: 600; text-align: right; padding: 4px 4px 6px; }
+  table.t th:first-child, table.t td:first-child { text-align: left; }
+  table.t td { text-align: right; padding: 8px 4px; border-top: 1px solid var(--line); }
+  table.t td:first-child { color: var(--muted); }
+
+  .row { display: flex; align-items: center; gap: 12px; padding: 14px 2px; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+  .row .lbl { flex: 1; }
+  .row .lbl small { display: block; color: var(--muted); font-size: 13px; }
+  .row.link { color: var(--brand); font-weight: 600; }
+  .row.link.danger { color: var(--warn); }
+  input[type=range] { width: 100%; accent-color: var(--brand); margin: 10px 0 2px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+  .dialog { position: fixed; left: 24px; right: 24px; top: 30%; z-index: 31; background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+  .dialog h2 { font-size: 18px; margin: 0 0 8px; }
+  .dialog p { margin: 0; color: #48535b; font-size: 14.5px; }
+  .dialog .btnrow { justify-content: flex-end; margin-top: 16px; }
+  .scrim.top { z-index: 30; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Second Thought</h1>
+    <button class="iconbtn" id="gear" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </div>
+  <div class="sub" id="sub"></div>
+</header>
+
+<main>
+  <div class="card notice" id="setup" hidden>
+    <h2>Turn on Second Thought</h2>
+    <p>It needs Accessibility access to see which app opens. It only sees the app's name, never what's on screen, and it can't connect to the internet.</p>
+    <ol>
+      <li>Tap <b>Accessibility settings</b>, then find <b>Second Thought</b> (sometimes under <i>Downloaded apps</i> or <i>Installed apps</i>) and switch it on.</li>
+      <li id="restrictedStep">If the switch is greyed out or says "Restricted setting": tap <b>App info</b>, then ⋮ (top right) → <b>Allow restricted settings</b>, and try step 1 again.</li>
+    </ol>
+    <div class="btnrow">
+      <button class="btn" id="openA11y">Accessibility settings</button>
+      <button class="btn ghost" id="openInfo">App info</button>
+    </div>
+  </div>
+
+  <div class="card notice" id="paused" hidden>
+    <h2>Paused</h2>
+    <p>Guarded apps open without asking until you turn this back on.</p>
+    <div class="btnrow"><button class="btn" id="resume">Turn back on</button></div>
+  </div>
+
+  <div class="seg" id="range">
+    <button data-r="today" class="on">Today</button>
+    <button data-r="week">Last 7 days</button>
+    <button data-r="all">All time</button>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">Tries</div><div class="v" id="tN">0</div><div class="s">&nbsp;</div></div>
+    <div class="tile"><div class="k"><i class="sw let"></i>Let through</div><div class="v" id="tA">0</div><div class="s" id="tAs">&nbsp;</div></div>
+    <div class="tile"><div class="k"><i class="sw stop"></i>Stopped</div><div class="v" id="tS">0</div><div class="s" id="tSs">&nbsp;</div></div>
+  </div>
+
+  <div class="card chart" id="mainChart"></div>
+
+  <div class="section"><h3>Guarded apps</h3><button class="addbtn" id="add">+ Choose apps</button></div>
+  <div id="list"></div>
+  <div id="formerWrap" hidden>
+    <div class="section"><h3>No longer guarded</h3></div>
+    <div id="former"></div>
+  </div>
+</main>
+
+<div id="layer"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 86400000;
+const CLOSE = '<svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>';
+
+let S = { events: [], guarded: [], labels: {}, delay: 5, maxDelay: 30, enabled: true, serviceOn: true };
+let apps = null, appMap = {};
+let range = 'today';
+let open = null;   // { kind, ... } for the sheet on screen
+let dialog = null;
+
+// ------------------------------------------------------------------ data
+
+function load() {
+  try { S = JSON.parse(Android.state()); } catch (e) {}
+  render();
+  if (open) renderSheet();
+}
+window.refresh = load;
+window.onApps = list => {
+  apps = list.sort((a, b) => a.label.localeCompare(b.label));
+  appMap = {}; apps.forEach(a => appMap[a.pkg] = a);
+  render();
+  if (open) renderSheet();
+};
+
+const startOfDay = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const today0 = () => startOfDay(Date.now());
+const dayShift = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+function rangeFrom(r) { return r === 'today' ? today0() : r === 'week' ? dayShift(today0(), -6) : 0; }
+const RANGE_NAME = { today: 'today', week: 'in the last 7 days', all: 'in total' };
+
+function count(pkg, from) {
+  let n = 0, a = 0;
+  for (const e of S.events) if (e[0] >= from && (!pkg || e[1] === pkg)) { n++; if (e[2]) a++; }
+  return { n, a, s: n - a };
+}
+const pct = (x, n) => n ? Math.round(100 * x / n) + '%' : '–';
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const name = pkg => (appMap[pkg] && appMap[pkg].label) || S.labels[pkg] || pkg;
+function icon(pkg, cls) {
+  const a = appMap[pkg];
+  if (a && a.icon) return `<img class="ico ${cls || ''}" src="${a.icon}" alt="">`;
+  return `<div class="ico letter ${cls || ''}">${esc(name(pkg).charAt(0).toUpperCase())}</div>`;
+}
+
+// ------------------------------------------------------------------ main screen
+
+function render() {
+  $('#setup').hidden = !!S.serviceOn;
+  $('#restrictedStep').hidden = !S.restricted;
+  $('#paused').hidden = !S.serviceOn || S.enabled;
+  const g = S.guarded.length;
+  $('#sub').textContent = !S.serviceOn ? 'Not on yet: see below'
+    : !S.enabled ? 'Paused'
+    : g ? `Asking before ${plural(g, 'app', 'apps')} open` : 'Choose the apps to ask about';
+
+  document.querySelectorAll('#range button').forEach(b => b.classList.toggle('on', b.dataset.r === range));
+  const c = count(null, rangeFrom(range));
+  $('#tN').textContent = c.n; $('#tA').textContent = c.a; $('#tS').textContent = c.s;
+  $('#tAs').textContent = c.n ? pct(c.a, c.n) : ' ';
+  $('#tSs').textContent = c.n ? pct(c.s, c.n) : ' ';
+
+  chart($('#mainChart'), null);
+
+  const from = rangeFrom(range);
+  const row = pkg => {
+    const k = count(pkg, from);
+    const line = k.n ? `${plural(k.n, 'try', 'tries')} · ${k.a} let through · ${k.s} stopped` : `No tries ${RANGE_NAME[range]}`;
+    return { pkg, k, html: `<button class="app" data-pkg="${esc(pkg)}">${icon(pkg)}
+      <div class="mid"><div class="name">${esc(name(pkg))}</div><div class="line">${line}</div></div>
+      ${k.n ? `<div class="pct"><b>${pct(k.s, k.n)}</b><small>stopped</small></div>` : ''}</button>` };
+  };
+  const sortRows = rows => rows.sort((x, y) => y.k.n - x.k.n || name(x.pkg).localeCompare(name(y.pkg)));
+
+  const guarded = sortRows(S.guarded.map(row));
+  $('#list').innerHTML = guarded.length ? guarded.map(r => r.html).join('') :
+    `<div class="empty"><h2>No guarded apps yet</h2>Pick the apps you tend to open out of habit.
+      <div class="btnrow" style="justify-content:center"><button class="btn" data-act="add">Choose apps</button></div></div>`;
+
+  const seen = new Set(S.guarded), former = [];
+  for (const e of S.events) if (!seen.has(e[1])) { seen.add(e[1]); former.push(e[1]); }
+  $('#formerWrap').hidden = !former.length;
+  $('#former').innerHTML = sortRows(former.map(row)).map(r => r.html).join('');
+}
+
+// ------------------------------------------------------------------ chart: last 14 days, stacked
+
+function chart(el, pkg) {
+  const days = 14, t0 = dayShift(today0(), -(days - 1));
+  const b = [];
+  for (let i = 0; i < days; i++) b.push({ t: dayShift(t0, i), a: 0, s: 0 });
+  for (const e of S.events) {
+    if (e[0] < t0 || (pkg && e[1] !== pkg)) continue;
+    const i = Math.round((startOfDay(e[0]) - t0) / DAY);
+    if (i >= 0 && i < days) e[2] ? b[i].a++ : b[i].s++;
+  }
+  const max = Math.max(...b.map(d => d.a + d.s));
+  const step = max <= 4 ? 1 : max <= 10 ? 2 : max <= 20 ? 5 : max <= 50 ? 10 : Math.ceil(max / 5 / 10) * 10;
+  const top = Math.max(4, Math.ceil(max / step) * step);
+
+  const W = 340, H = 150, L = 24, R = 4, T = 6, B = 20, ph = H - T - B, slot = (W - L - R) / days, bw = Math.min(16, slot * 0.62);
+  const y = v => T + ph - (v / top) * ph;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tries per day for the last 14 days">`;
+  const ticks = []; for (let v = 0; v <= top; v += top / 2) ticks.push(Math.round(v));
+  for (const v of ticks) {
+    svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? 'var(--grid)' : '#d8d0c3'}" stroke-width="1"/>`;
+    svg += `<text class="axis" x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`;
+  }
+  const roundTop = (x, y0, w, h, r) => {
+    r = Math.min(r, h, w / 2);
+    return `M${x},${y0 + h}V${y0 + r}Q${x},${y0} ${x + r},${y0}H${x + w - r}Q${x + w},${y0} ${x + w},${y0 + r}V${y0 + h}Z`;
+  };
+  b.forEach((d, i) => {
+    const cx = L + slot * i + slot / 2, x = cx - bw / 2, base = y(0);
+    const hs = (d.s / top) * ph, ha = (d.a / top) * ph, gap = d.s && d.a ? 2 : 0;
+    svg += `<rect class="hl" data-i="${i}" x="${L + slot * i + 1}" y="${T}" width="${slot - 2}" height="${ph}" rx="4" fill="transparent"/>`;
+    if (d.s) svg += `<path d="${d.a ? `M${x},${base}V${base - hs}H${x + bw}V${base}Z` : roundTop(x, base - hs, bw, hs, 4)}" fill="var(--stop)" pointer-events="none"/>`;
+    if (d.a) svg += `<path d="${roundTop(x, base - hs - gap - ha, bw, Math.max(ha, 1), 4)}" fill="var(--let)" pointer-events="none"/>`;
+    const dt = new Date(d.t), isToday = i === days - 1;
+    if (isToday || i % 2 === (days - 1) % 2)
+      svg += `<text class="axis${isToday ? ' today' : ''}" x="${cx}" y="${H - 5}" text-anchor="middle">${dt.getDate()}</text>`;
+  });
+  svg += '</svg>';
+  el.innerHTML = `<div class="head"><h3>Last 14 days</h3>
+      <div class="legend"><span><i class="sw stop"></i>Stopped</span><span><i class="sw let"></i>Let through</span></div></div>
+    ${svg}<div class="readout"></div>`;
+
+  const readout = el.querySelector('.readout');
+  const show = i => {
+    el.querySelectorAll('rect.hl').forEach(r => r.setAttribute('fill', +r.dataset.i === i ? '#f1ebe1' : 'transparent'));
+    const d = b[i], dt = new Date(d.t), n = d.a + d.s;
+    const when = i === days - 1 ? 'Today' : i === days - 2 ? 'Yesterday'
+      : dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    readout.innerHTML = n ? `<b>${esc(when)}</b>: ${plural(n, 'try', 'tries')} · ${d.a} let through · ${d.s} stopped`
+      : `<b>${esc(when)}</b>: no tries`;
+  };
+  el.querySelectorAll('rect.hl').forEach(r => r.addEventListener('click', () => show(+r.dataset.i)));
+  show(days - 1);
+}
+
+// ------------------------------------------------------------------ sheets
+
+function openSheet(o) { open = o; renderSheet(); }
+function closeSheet() { open = null; $('#layer').innerHTML = ''; }
+
+function sheetFrame(head, body) {
+  return `<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div>
+    <div class="shead">${head}<button class="close" data-act="close" aria-label="Close">${CLOSE}</button></div>
+    <div class="sbody">${body}</div></div>${dialogHtml()}`;
+}
+
+function renderSheet() {
+  if (!open) return;
+  const scroll = document.querySelector('.sheet .sbody'), st = scroll ? scroll.scrollTop : 0;
+  if (open.kind === 'picker') renderPicker();
+  else if (open.kind === 'detail') renderDetail();
+  else if (open.kind === 'settings') renderSettings();
+  const ns = document.querySelector('.sheet .sbody'); if (ns) ns.scrollTop = st;
+}
+
+function renderPicker() {
+  if (!apps) {
+    $('#layer').innerHTML = sheetFrame('<h2>Choose apps</h2>', '<div class="loading">Loading your apps…</div>');
+    return;
+  }
+  if (!open.order) {   // guarded first, frozen while the sheet is open so rows don't jump when toggled
+    const g = new Set(S.guarded);
+    open.order = apps.map(a => a.pkg).sort((x, y) => (g.has(y) - g.has(x)) || name(x).localeCompare(name(y)));
+  }
+  const q = (open.q || '').toLowerCase(), g = new Set(S.guarded);
+  const rows = open.order.filter(p => !q || name(p).toLowerCase().includes(q)).map(p =>
+    `<button class="pick" data-toggle="${esc(p)}">${icon(p)}<span class="lbl">${esc(name(p))}</span><i class="toggle${g.has(p) ? ' on' : ''}"></i></button>`
+  ).join('') || '<div class="loading">No apps match</div>';
+  const had = document.querySelector('.sheet .search');
+  if (had && open.kind === 'picker') { document.querySelector('.sheet .list').innerHTML = rows; return; }
+  $('#layer').innerHTML = sheetFrame('<h2>Choose apps</h2>',
+    `<input class="search" type="search" placeholder="Search apps" value="${esc(open.q || '')}"><div class="list">${rows}</div>`);
+  $('.sheet .search').addEventListener('input', e => { open.q = e.target.value; renderPicker(); });
+}
+
+function renderDetail() {
+  const p = open.pkg, on = S.guarded.includes(p);
+  const rows = [['Today', 'today'], ['Last 7 days', 'week'], ['All time', 'all']].map(([l, r]) => {
+    const k = count(p, rangeFrom(r));
+    return `<tr><td>${l}</td><td>${k.n}</td><td>${k.a}</td><td>${k.s}</td><td>${pct(k.s, k.n)}</td></tr>`;
+  }).join('');
+  $('#layer').innerHTML = sheetFrame(`${icon(p)}<h2>${esc(name(p))}</h2>`, `
+    <table class="t"><tr><th></th><th>Tries</th><th>Let through</th><th>Stopped</th><th>% stopped</th></tr>${rows}</table>
+    <div class="card chart" id="detailChart"></div>
+    <button class="row" data-act="guard"><span class="lbl">Ask before opening<small>${on ? 'On: you get the pause every time it opens' : 'Off: opens without asking. Its history stays.'}</small></span><i class="toggle${on ? ' on' : ''}"></i></button>`);
+  chart($('#detailChart'), p);
+}
+
+function renderSettings() {
+  const d = S.delay;
+  $('#layer').innerHTML = sheetFrame('<h2>Settings</h2>', `
+    <button class="row" data-act="enabled"><span class="lbl">Ask before opening guarded apps<small>${S.enabled ? 'On' : 'Paused: guarded apps open without asking'}</small></span><i class="toggle${S.enabled ? ' on' : ''}"></i></button>
+    <div class="row" style="display:block">
+      <div class="lbl">Pause before "Open" works<small id="delayLbl">${delayText(d)}</small></div>
+      <input type="range" min="0" max="${S.maxDelay}" step="1" value="${d}" id="delay">
+    </div>
+    <button class="row" data-act="a11y"><span class="lbl">Accessibility access<small>${S.serviceOn ? 'On' : 'Off: Second Thought can’t ask until this is on'}</small></span></button>
+    <button class="row link" data-act="export"><span class="lbl">Export history (CSV)<small>Every try with date, time, app and what you chose</small></span></button>
+    <button class="row link danger" data-act="clear"><span class="lbl">Clear history<small>Keeps your guarded apps and settings</small></span></button>
+    <p class="note">Second Thought has no internet access. Everything stays on this phone.</p>`);
+  const r = $('#delay');
+  r.addEventListener('input', () => { $('#delayLbl').textContent = delayText(+r.value); });
+  r.addEventListener('change', () => { S.delay = +r.value; Android.setDelay(S.delay); });
+}
+const delayText = d => d === 0 ? 'No pause: "Open" works right away' : `${plural(d, 'second', 'seconds')}`;
+
+function dialogHtml() {
+  if (!dialog) return '';
+  return `<div class="scrim top" data-act="dlgNo"></div><div class="dialog"><h2>${esc(dialog.title)}</h2><p>${esc(dialog.text)}</p>
+    <div class="btnrow"><button class="btn ghost" data-act="dlgNo">Cancel</button><button class="btn danger" data-act="dlgYes">${esc(dialog.yes)}</button></div></div>`;
+}
+function ask(title, text, yes, fn) { dialog = { title, text, yes, fn }; renderSheet(); }
+
+window.handleBack = () => {
+  if (dialog) { dialog = null; renderSheet(); return true; }
+  if (open) { closeSheet(); return true; }
+  return false;
+};
+
+// ------------------------------------------------------------------ events
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, [data-act], rect.hl');
+  if (!t) return;
+  const act = t.dataset.act;
+  if (t.closest('#range') && t.dataset.r) { range = t.dataset.r; render(); return; }
+  if (t.id === 'gear') return openSheet({ kind: 'settings' });
+  if (t.id === 'add' || act === 'add') return openSheet({ kind: 'picker' });
+  if (t.id === 'openA11y') return Android.openAccessibility();
+  if (t.id === 'openInfo') return Android.openAppInfo();
+  if (t.id === 'resume') { S.enabled = true; Android.setEnabled(true); return render(); }
+  if (t.classList.contains('app')) return openSheet({ kind: 'detail', pkg: t.dataset.pkg });
+  if (t.dataset.toggle) {
+    const p = t.dataset.toggle, on = !S.guarded.includes(p);
+    Android.setGuarded(p, on, name(p));
+    if (on) { S.guarded.push(p); S.labels[p] = name(p); } else S.guarded = S.guarded.filter(x => x !== p);
+    t.querySelector('.toggle').classList.toggle('on', on);
+    render();
+    return;
+  }
+  switch (act) {
+    case 'close': return closeSheet();
+    case 'guard': {
+      const p = open.pkg, on = !S.guarded.includes(p);
+      Android.setGuarded(p, on, name(p));
+      if (on) S.guarded.push(p); else S.guarded = S.guarded.filter(x => x !== p);
+      render(); return renderSheet();
+    }
+    case 'enabled': S.enabled = !S.enabled; Android.setEnabled(S.enabled); render(); return renderSheet();
+    case 'a11y': return Android.openAccessibility();
+    case 'export': return Android.exportCsv();
+    case 'clear': return ask('Clear history?', 'All counts and the daily chart go back to zero. This can’t be undone.', 'Clear', () => {
+      Android.clearHistory(); S.events = []; render(); Android.toast('History cleared');
+    });
+    case 'dlgNo': dialog = null; return renderSheet();
+    case 'dlgYes': { const fn = dialog.fn; dialog = null; fn(); return renderSheet(); }
+  }
+});
+
+load();
+Android.requestApps();
+</script>
+</body>
+</html>

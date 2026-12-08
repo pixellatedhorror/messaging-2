@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Second Thought</string>
+    <string name="service_desc">Shows a short "are you sure?" screen when you open an app you chose to guard, and counts how often you let it through. Second Thought only looks at which app is on screen, never at what\'s in it, and has no internet access.</string>
+</resources>

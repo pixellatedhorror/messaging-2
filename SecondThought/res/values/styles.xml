@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#2F4858</item>
+        <item name="android:colorPrimaryDark">#2F4858</item>
+        <item name="android:colorAccent">#E07A3F</item>
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+    <style name="ConfirmTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#E07A3F</item>
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:statusBarColor">#1F2A30</item>
+        <item name="android:navigationBarColor">#1F2A30</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>
